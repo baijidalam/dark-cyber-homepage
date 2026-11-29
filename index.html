@@ -4,7 +4,6 @@
   All Rights Reserved.
   এই কোডের কোনো অংশ অনুমতি ছাড়া কপি, পরিবর্তন বা পুনঃবিতরণ করা সম্পূর্ণ নিষিদ্ধ।
   Unauthorized copying, modification or distribution is strictly prohibited.
-MD BAIJID AlAM
 -->
 <html lang="en">
 
@@ -5853,6 +5852,28 @@ async function shareQR() {
       faqTypingSound.pause();
       try { faqTypingSound.currentTime = 0; } catch(e) {}
     }
+    // Stop Settings FAQ typing/audio immediately whenever Settings is no longer active.
+    function stopAllFaqTypingOnPageLeave() {
+      document.querySelectorAll('#tab-faq .faq-item.open').forEach(item => item.classList.remove('open'));
+      document.querySelectorAll('#tab-faq .faq-a').forEach(answer => {
+        Array.from(answer.childNodes).forEach(node => {
+          const timer = faqTypingTimers.get(node);
+          if (timer) { clearInterval(timer); faqTypingTimers.delete(node); }
+        });
+      });
+      stopFaqTypingSound();
+    }
+    const faqPage = document.getElementById('tab-faq');
+    if (faqPage && typeof MutationObserver !== 'undefined') {
+      const faqPageObserver = new MutationObserver(() => {
+        const isVisible = faqPage.classList.contains('active') ||
+          (faqPage.style.display && faqPage.style.display !== 'none') ||
+          faqPage.getAttribute('aria-hidden') === 'false';
+        if (!isVisible) stopAllFaqTypingOnPageLeave();
+      });
+      faqPageObserver.observe(faqPage, {attributes:true, attributeFilter:['class','style','aria-hidden']});
+    }
+
     function playFaqTyping(item) {
       if (!item) return;
       const answer = item.querySelector('.faq-a');
