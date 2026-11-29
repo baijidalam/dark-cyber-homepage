@@ -5814,29 +5814,59 @@ async function shareQR() {
 
     // FAQ ACCORDION
     // ═══════════════════════════
+    function cancelFaqTyping(item) {
+      if (!item) return;
+      const answer = item.querySelector('.faq-a');
+      if (answer) Array.from(answer.childNodes).forEach(node => {
+        const timer = faqTypingTimers.get(node);
+        if (timer) { clearInterval(timer); faqTypingTimers.delete(node); }
+      });
+      stopFaqTypingSound();
+    }
     function toggleFaq(el) {
       const item = el.closest('.faq-item');
       if (!item) return;
       const isOpen = item.classList.contains('open');
-      document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+      document.querySelectorAll('.faq-item.open').forEach(i => {
+        if (i !== item || isOpen) cancelFaqTyping(i);
+        i.classList.remove('open');
+      });
       if (!isOpen) {
         item.classList.add('open');
+        // Keep the card in its natural position; only nudge the page when
+        // the expanding answer is about to extend below the visible viewport.
         playFaqTyping(item);
+      } else {
+        cancelFaqTyping(item);
       }
     }
 
-    // Keep each Settings card title fixed; animate only the answer text.
+    // Settings card typing animation + synchronized typing audio.
     const faqTypingTimers = new WeakMap();
+    const faqTypingSound = new Audio('https://raw.githubusercontent.com/baijidalam/Oudio/main/Typing%20Sound%20effect%20%20(%20download%20)_256k-mc.mp3');
+    faqTypingSound.loop = true;
+    faqTypingSound.preload = 'auto';
+    let faqTypingSoundDelay = null;
+    function stopFaqTypingSound() {
+      if (faqTypingSoundDelay) { clearTimeout(faqTypingSoundDelay); faqTypingSoundDelay = null; }
+      faqTypingSound.pause();
+      try { faqTypingSound.currentTime = 0; } catch(e) {}
+    }
     function playFaqTyping(item) {
       if (!item) return;
       const answer = item.querySelector('.faq-a');
       if (!answer) return;
 
-      // FAQ answers are plain text in the generated cards. Animate their text nodes
-      // without touching the question/title, number, arrow, or card styling.
       const targets = Array.from(answer.childNodes).filter(node =>
         node.nodeType === Node.TEXT_NODE && node.textContent.length > 0
       );
+      if (!targets.length) return;
+      stopFaqTypingSound();
+      let remaining = targets.length;
+      faqTypingSoundDelay = setTimeout(() => {
+        faqTypingSoundDelay = null;
+        faqTypingSound.play().catch(() => {});
+      }, 50);
       targets.forEach(node => {
         const oldTimer = faqTypingTimers.get(node);
         if (oldTimer) clearInterval(oldTimer);
@@ -5846,10 +5876,25 @@ async function shareQR() {
         const timer = setInterval(() => {
           if (!node.isConnected || index >= fullText.length) {
             clearInterval(timer);
+            remaining--;
+            if (remaining <= 0) stopFaqTypingSound();
             return;
           }
           node.textContent += fullText.charAt(index++);
-          if (index >= fullText.length) clearInterval(timer);
+          // Gently scroll just enough to keep the newly expanding answer visible.
+          // Do not pull the selected card all the way to the top.
+          if (index % 12 === 0) {
+            const answerRect = answer.getBoundingClientRect();
+            const bottomLimit = window.innerHeight - 24;
+            if (answerRect.bottom > bottomLimit) {
+              window.scrollBy({top: Math.min(answerRect.bottom - bottomLimit + 12, 90), behavior: 'smooth'});
+            }
+          }
+          if (index >= fullText.length) {
+            clearInterval(timer);
+            remaining--;
+            if (remaining <= 0) stopFaqTypingSound();
+          }
         }, 18);
         faqTypingTimers.set(node, timer);
       });
@@ -21416,7 +21461,7 @@ input.mt-pick-search,
     bjPickSearch: 'bjPickList',
     v3057PickSearch: 'v3057PickList',
     baijidHomeToolSearch: 'mtPickList',
-    v3105NbSearch: null,
+    v3105NbSearch: 'v3105NbList',
     bjHnbSearch: 'bjHnbList'
   };
 
@@ -21432,7 +21477,7 @@ input.mt-pick-search,
       if (el) return el;
     }
     // nearest list in same sheet/overlay
-    var root = input.closest('#bjPick, #mtPickOverlay, #v3057PickOverlay, #v3057PickPanel, #bjHomeNewBox, .bj-sheet, .mt-pick-sheet, .glass-modal');
+    var root = input.closest('#bjPick, #mtPickOverlay, #v3057PickOverlay, #v3057PickPanel, #bjHomeNewBox, #v3105NewBox, .bj-sheet, .mt-pick-sheet, .glass-modal');
     if (root) {
       var near = root.querySelector('.bj-list, .mt-pick-list, #bjPickList, #mtPickList, #v3057PickList, #bjHnbList, #v3105NbList, [id$="List"]');
       if (near) return near;
