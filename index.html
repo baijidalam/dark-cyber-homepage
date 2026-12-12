@@ -3819,6 +3819,10 @@ html body .bnav-dev {
             <label for="musicCheckbox" class="toggleSwitch"></label>
           </div>
         </div>
+        <div class="settings-row-glass" id="pageSystemResetRow" style="display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 14px; margin-bottom:20px;">
+          <div style="font-family:'Rajdhani',sans-serif; font-size:0.95rem; font-weight:600; color:var(--txt);">Page system all reset</div>
+          <button type="button" id="pageSystemResetBtn" onclick="baijidStartFullReset()" style="border:1px solid rgba(255,75,95,.65); color:#ff7184; background:rgba(255,55,75,.12); border-radius:9px; padding:8px 16px; font-family:'Rajdhani',sans-serif; font-size:.9rem; font-weight:700; letter-spacing:.06em; cursor:pointer;">RESET</button>
+        </div>
         <div class="section-label">FAQ</div>
         <div class="s-div"></div>
         <div class="faq-list">
@@ -5222,8 +5226,9 @@ async function shareQR() {
       if (mode === 'home') {
         if (!link && !_pendingHtml) { toastMsg('Link or HTML required', true); return; }
         var arr = getLocalHomePins();
-        arr.push({ id: 'h' + Date.now(), name: name, link: link || '', html: _pendingHtml || '', logo: logo, icon: iconCls });
+        arr.push({ id: 'h' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), name: name, link: link || '', html: _pendingHtml || '', logo: logo, icon: iconCls });
         setLocalHomePins(arr);
+        _pendingHtml = null; _pendingLogoData = null;
         closeAddPlatformModal();
         if (modal) { modal.dataset.mode = ''; var t = modal.querySelector('h3'); if (t) t.textContent = 'ADD PLATFORM'; }
         renderHomePins();
@@ -5232,7 +5237,7 @@ async function shareQR() {
       }
       if (!link && !_pendingHtml) { toastMsg('Link or HTML required', true); return; }
       var parr = getPlatforms();
-      parr.push({ id: 'p' + Date.now(), name: name, link: link || '', html: _pendingHtml || '', logo: logo, icon: iconCls });
+      parr.push({ id: 'p' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), name: name, link: link || '', html: _pendingHtml || '', logo: logo, icon: iconCls });
       setPlatforms(parr);
       closeAddPlatformModal();
       renderCustomPlatforms();
@@ -5548,6 +5553,8 @@ async function shareQR() {
     const LS_PLAT = (document.title || 'BAIJID') + '_custom_platforms';
     const LS_FAQ = (document.title || 'BAIJID') + '_custom_faqs'; // Plus-button cards are stored here and can be removed.
     let _pendingHtml = null;
+    // Reset the actual lexical upload state whenever the shared Add Side modal is reopened.
+    window.__baijidResetPendingAddSide = function () { _pendingHtml = null; _pendingLogoData = null; };
 
     function openAddPlatformModal() {
       _pendingHtml = null;
@@ -5616,6 +5623,7 @@ async function shareQR() {
       const arr = getPlatforms();
       arr.push({ id: 'p' + Date.now(), name, link: link || '', html: _pendingHtml || '' });
       setPlatforms(arr);
+      _pendingHtml = null; _pendingLogoData = null;
       closeAddPlatformModal();
       renderCustomPlatforms();
       toastMsg('Platform added');
@@ -14195,7 +14203,7 @@ document.addEventListener('touchstart',function(e){
 var c=cardOf(e.target),pg=pageOf(c);if(!c||!pg||e.touches.length!==1)return;
 e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
 cleanup();trashSnap=false;source=c;sx=e.touches[0].clientX;sy=e.touches[0].clientY;
-timer=setTimeout(function(){if(!source)return;active=true;window.__baijidPageCardDragging=true;showTrash();ghost=makeGhost(source,sx,sy);try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}},180)
+timer=setTimeout(function(){if(!source)return;active=true;window.__baijidPageCardDragging=true;showTrash();ghost=makeGhost(source,sx,sy);try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}},1000)
 },{capture:true,passive:true});
 document.addEventListener('touchmove',function(e){
 if(!source||!e.touches||!e.touches[0])return;var t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
@@ -14362,7 +14370,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    var n=findPin(e.target);if(!n||e.touches&&e.touches.length!==1)return;
    e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
    cleanup();el=n;id=String(n.getAttribute('data-id'));var t=e.touches?e.touches[0]:e;sx=x=t.clientX;sy=y=t.clientY;
-   timer=setTimeout(function(){timer=0;if(!id)return;active=true;el=findSource()||el;if(!el)return;el.classList.add('dragging','baijid-home-box-moving');document.body.classList.add('baijid-home-dragging');var r=el.getBoundingClientRect();ghost=el.cloneNode(true);ghost.classList.add('baijid-home-box-ghost');ghost.style.width=r.width+'px';ghost.style.height=r.height+'px';ghost.style.left=(x-r.width/2)+'px';ghost.style.top=(y-r.height/2)+'px';document.body.appendChild(ghost);var tr=getTrash();if(tr){tr.classList.add('active','baijid-home-trash');tr.style.marginLeft='0px';tr.style.marginTop='0px'}try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}},450);
+   timer=setTimeout(function(){timer=0;if(!id)return;active=true;el=findSource()||el;if(!el)return;el.classList.add('dragging','baijid-home-box-moving');document.body.classList.add('baijid-home-dragging');var r=el.getBoundingClientRect();ghost=el.cloneNode(true);ghost.classList.add('baijid-home-box-ghost');ghost.style.width=r.width+'px';ghost.style.height=r.height+'px';ghost.style.left=(x-r.width/2)+'px';ghost.style.top=(y-r.height/2)+'px';document.body.appendChild(ghost);var tr=getTrash();if(tr){tr.classList.add('active','baijid-home-trash');tr.style.marginLeft='0px';tr.style.marginTop='0px'}try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}},1000);
  }
  function magnet(px,py){
    var nodes=[].slice.call(document.querySelectorAll('#tab-home .home-pin[data-id]:not(.home-pin-plus)')),best=null,bd=Infinity;
@@ -15716,6 +15724,98 @@ html body #tab-home .pin-row-top > .home-pin > .home-pin-name {
 })();
 </script>
 
+
+<style id="baijid-home-vertical-scroll-unblock-v1">
+/* The earlier pan-x rule on the Home pin viewport was suppressing vertical gestures.
+   Keep native vertical scrolling available; the existing JS still handles horizontal page swipes. */
+html body.home-no-vertical-scroll #homePinViewport,
+html body.home-no-vertical-scroll #homePinTrack,
+html body.home-no-vertical-scroll #tab-home,
+html body.home-no-vertical-scroll #tab-home .home-pin-page {
+  touch-action: pan-y !important;
+}
+html, html body.home-no-vertical-scroll {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto !important;
+}
+html body.home-no-vertical-scroll #homePinViewport {
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+</style>
+
+<style id="baijid-page-system-reset-style">
+#baijidResetCurtain{position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;background:rgba(2,5,12,.48);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);}
+#baijidResetCurtain.active{display:flex;}
+#baijidResetCircle{width:116px;height:116px;display:block;filter:drop-shadow(0 0 18px rgba(0,229,255,.28));}
+#baijidResetCircle .track{fill:none;stroke:rgba(255,255,255,.16);stroke-width:5;}
+#baijidResetCircle .progress{fill:none;stroke:var(--a,#00e5ff);stroke-width:5;stroke-linecap:round;stroke-dasharray:314.16;stroke-dashoffset:0;transform:rotate(-90deg);transform-origin:50% 50%;}
+#baijidResetCount{font-family:'Rajdhani',sans-serif;font-size:29px;font-weight:700;fill:#fff;text-anchor:middle;dominant-baseline:central;}
+body.baijid-reset-running{overflow:hidden!important;}
+#pageSystemResetBtn:active{transform:scale(.97);}
+</style>
+<div id="baijidResetCurtain" aria-hidden="true">
+  <svg id="baijidResetCircle" viewBox="0 0 120 120" role="img" aria-label="Resetting">
+    <circle class="track" cx="60" cy="60" r="50"></circle>
+    <circle class="progress" id="baijidResetProgress" cx="60" cy="60" r="50"></circle>
+    <text id="baijidResetCount" x="60" y="61">5</text>
+  </svg>
+</div>
+<script id="baijid-page-system-persistence-and-reset">
+(function(){
+ 'use strict';
+ var root=(document.title||'BAIJID').trim()||'BAIJID';
+ // Ask supporting browsers to protect this site's local storage from automatic eviction.
+ try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}}catch(e){}
+ function ownedKey(k){return k.indexOf(root+'_')===0||k.indexOf('page_card_order_')===0||k.indexOf('baijid_')===0||k.indexOf('BAIJID_')===0;}
+ function deleteApkDatabase(){
+   return new Promise(function(resolve){
+     if(!window.indexedDB){resolve();return;}
+     var req;try{req=indexedDB.deleteDatabase(root+'_apk_files');}catch(e){resolve();return;}
+     var done=false;function finish(){if(done)return;done=true;resolve();}
+     req.onsuccess=finish;req.onerror=finish;req.onblocked=finish;
+     setTimeout(finish,1800);
+   });
+ }
+ function startConfirmedReset(){
+   var curtain=document.getElementById('baijidResetCurtain');
+   var ring=document.getElementById('baijidResetProgress');
+   var count=document.getElementById('baijidResetCount');
+   var button=document.getElementById('pageSystemResetBtn');
+   if(!curtain||curtain.classList.contains('active'))return;
+   curtain.classList.add('active');curtain.setAttribute('aria-hidden','false');
+   document.body.classList.add('baijid-reset-running');
+   if(button)button.disabled=true;
+   var start=Date.now(),duration=5000,circ=314.16,iv=setInterval(function(){
+     var elapsed=Math.min(duration,Date.now()-start),remain=Math.max(0,duration-elapsed);
+     var seconds=Math.ceil(remain/1000);
+     if(count)count.textContent=String(seconds);
+     if(ring)ring.style.strokeDashoffset=String(circ*(elapsed/duration));
+     if(elapsed>=duration){
+       clearInterval(iv);
+       try{var keys=[];for(var i=0;i<localStorage.length;i++){var key=localStorage.key(i);if(key&&ownedKey(key))keys.push(key);}keys.forEach(function(key){localStorage.removeItem(key);});}catch(e){}
+       deleteApkDatabase().then(function(){window.location.reload();});
+     }
+   },40);
+ }
+ function showResetConfirmation(){
+   if(document.getElementById('baijidResetConfirm'))return;
+   var style=document.createElement('style');style.id='baijid-reset-confirm-style';
+   style.textContent='#baijidResetConfirm{position:fixed;inset:0;z-index:2147483645;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(2,5,12,.68);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}#baijidResetConfirm .reset-confirm-card{width:min(420px,100%);padding:27px 22px 22px;border:1px solid rgba(0,229,255,.38);border-radius:18px;background:linear-gradient(145deg,rgba(13,25,42,.98),rgba(5,10,20,.98));box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 25px rgba(0,229,255,.10);text-align:center;color:#fff;font-family:Arial,sans-serif}#baijidResetConfirm .reset-confirm-title{font-size:18px;line-height:1.5;font-weight:700;margin:0 0 8px}#baijidResetConfirm .reset-confirm-en{font-size:14px;line-height:1.45;color:#b9c9d8;margin:0 0 23px}#baijidResetConfirm .reset-confirm-actions{display:flex;gap:12px;justify-content:center}#baijidResetConfirm button{flex:1;min-height:43px;border-radius:9px;font-weight:800;letter-spacing:.06em;font-size:13px;cursor:pointer}#baijidResetNotNow{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff}#baijidResetYes{border:1px solid rgba(255,75,95,.7);background:rgba(255,55,75,.18);color:#ff8190}';
+   document.head.appendChild(style);
+   var modal=document.createElement('div');modal.id='baijidResetConfirm';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','baijidResetConfirmTitle');
+   modal.innerHTML='<div class="reset-confirm-card"><p class="reset-confirm-title" id="baijidResetConfirmTitle">আপনি কি আপনার কাস্টমাইজ করা ডাটা ডিলিট করতে চান?</p><p class="reset-confirm-en">Do you want to remove your customized data?</p><div class="reset-confirm-actions"><button type="button" id="baijidResetNotNow">NOT NOW</button><button type="button" id="baijidResetYes">YES</button></div></div>';
+   document.body.appendChild(modal);
+   document.getElementById('baijidResetNotNow').addEventListener('click',function(){modal.remove();});
+   document.getElementById('baijidResetYes').addEventListener('click',function(){modal.remove();startConfirmedReset();});
+ }
+ window.baijidStartFullReset=function(){
+   if(document.body.classList.contains('baijid-reset-running'))return;
+   showResetConfirmation();
+ };
+})();
+</script>
 </body>
 </html>
 
@@ -19820,6 +19920,7 @@ html body .home-pin.bj-assigned-hidden {
 
   // 2) Original-style open / close (same idea as Platform plus)
   window.openAddHomePinModal = function () {
+    try { if (typeof window.__baijidResetPendingAddSide === 'function') window.__baijidResetPendingAddSide(); } catch (e) {}
     try { window._pendingHtml = null; } catch (e) {}
     try { window._pendingLogoData = null; } catch (e) {}
     ['apName', 'apLink', 'apLogoUrl'].forEach(function (id) {
@@ -22959,5 +23060,174 @@ input.mt-pick-search,
   var mo=new MutationObserver(apply);
   mo.observe(document.body,{childList:true,subtree:true});
   setTimeout(apply,500);setTimeout(apply,1500);
+})();
+</script>
+
+<style id="baijid-requested-responsive-and-scroll-fixes">
+/* Full-width desktop layout; retain the existing phone proportions. */
+html, body { max-width:100%; overflow-x:hidden; }
+.wrap { width:100% !important; max-width:none !important; }
+#tab-home {
+  min-height:calc(100vh - 88px) !important;
+  height:auto !important;
+  overflow:visible !important;
+  touch-action:pan-y !important;
+}
+body.home-no-vertical-scroll,
+html body.home-no-vertical-scroll {
+  height:auto !important;
+  min-height:100vh !important;
+  min-height:100dvh !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overscroll-behavior-y:auto !important;
+  touch-action:pan-y !important;
+}
+body.home-no-vertical-scroll > .wrap {
+  height:auto !important;
+  min-height:100vh !important;
+  min-height:100dvh !important;
+  overflow:visible !important;
+}
+body.home-no-vertical-scroll #tab-home {
+  height:auto !important;
+  min-height:calc(100vh - 88px) !important;
+  min-height:calc(100dvh - 88px) !important;
+  overflow:visible !important;
+}
+#homePinViewport {
+  width:100% !important;
+  height:auto !important;
+  min-height:0 !important;
+  overflow-x:hidden !important;
+  overflow-y:visible !important;
+  touch-action:pan-y !important;
+}
+#homePinTrack { min-height:0 !important; }
+#homePinTrack .home-pin-page {
+  min-height:62vh !important;
+  height:auto !important;
+  overflow:visible !important;
+}
+#tab-platforms, #tab-apps {
+  width:100% !important;
+  max-width:100% !important;
+  overflow-x:hidden !important;
+  overflow-y:visible !important;
+}
+#tab-platforms .platform-grid, #tab-apps .platform-grid {
+  width:100% !important;
+  max-width:100% !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+}
+#tab-platforms .plat-card, #tab-apps .plat-card {
+  min-width:0 !important;
+  max-width:100% !important;
+}
+.baijid-longpress-active {
+  outline:2px solid var(--a,#ff0033) !important;
+  outline-offset:3px !important;
+  box-shadow:0 0 22px var(--ab,rgba(255,0,51,.5)) !important;
+}
+@media (min-width:769px) {
+  .wrap {
+    width:100% !important;
+    max-width:none !important;
+    padding-left:clamp(18px,2.5vw,42px) !important;
+    padding-right:clamp(18px,2.5vw,42px) !important;
+  }
+  #tab-platforms .platform-grid, #tab-apps .platform-grid {
+    grid-template-columns:repeat(auto-fill,minmax(132px,1fr)) !important;
+    gap:clamp(10px,1.1vw,18px) !important;
+  }
+}
+@media (max-width:768px) {
+  .wrap { max-width:none !important; }
+  #tab-platforms .platform-grid, #tab-apps .platform-grid {
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  }
+}
+</style>
+
+
+<script id="baijid-desktop-longpress-reorder-v1">
+(function(){
+ 'use strict';
+ if(window.__baijidDesktopLongpressReorderV1)return;
+ window.__baijidDesktopLongpressReorderV1=true;
+ var timer=0, source=null, startX=0, startY=0, active=false, ghost=null;
+ function clear(){
+   if(timer){clearTimeout(timer);timer=0;}
+   if(source)source.classList.remove('baijid-longpress-active');
+   if(ghost&&ghost.parentNode)ghost.remove();
+   if(source)source.removeAttribute('data-just-dragged');
+   source=null;ghost=null;active=false;
+ }
+ function targetAt(x,y,kind){
+   var n=document.elementFromPoint(x,y);
+   if(!n||!n.closest)return null;
+   return kind==='home'?n.closest('#tab-home .home-pin[data-id]:not(.home-pin-plus)'):
+     n.closest('#tab-platforms .plat-card:not(.plat-plus-btn),#tab-apps .plat-card:not(.plat-plus-btn),#tab-platforms .custom-plat-card,#tab-apps .custom-plat-card');
+ }
+ function identity(card,i){
+   var d=card.getAttribute('data-default-platform-index');if(d!==null)return 'platform:'+d;
+   var b=card.getAttribute('data-v3007-box');if(b)return 'box:'+b;
+   var n=card.getAttribute('data-tool-num');if(n)return 'tool:'+n;
+   if(card.classList.contains('v3007-loose-item'))return 'loose:'+((card.querySelector('.plat-name')||{}).textContent||'').trim();
+   return card.id||card.getAttribute('data-link')||((card.querySelector('.plat-name')||{}).textContent||card.textContent||'').trim()||('card_'+i);
+ }
+ document.addEventListener('pointerdown',function(e){
+   if(e.pointerType!=='mouse'||e.button!==0||!e.target.closest)return;
+   var home=e.target.closest('#tab-home .home-pin[data-id]:not(.home-pin-plus)');
+   var page=e.target.closest('#tab-platforms .plat-card:not(.plat-plus-btn),#tab-apps .plat-card:not(.plat-plus-btn),#tab-platforms .custom-plat-card,#tab-apps .custom-plat-card');
+   source=home||page;if(!source)return;
+   if(source.closest('#multiToolOverlay')){source=null;return;}
+   startX=e.clientX;startY=e.clientY;
+   timer=setTimeout(function(){
+     if(!source)return;active=true;source.classList.add('baijid-longpress-active');
+     ghost=source.cloneNode(true);var r=source.getBoundingClientRect();
+     ghost.style.cssText='position:fixed!important;left:'+r.left+'px!important;top:'+r.top+'px!important;width:'+r.width+'px!important;height:'+r.height+'px!important;z-index:2147483647!important;pointer-events:none!important;opacity:.9!important;transform:scale(1.03)!important';
+     document.body.appendChild(ghost);
+   },1500);
+ },true);
+ document.addEventListener('pointermove',function(e){
+   if(!source)return;
+   if(!active){
+     if(Math.hypot(e.clientX-startX,e.clientY-startY)>10)clear();
+     return;
+   }
+   e.preventDefault();
+   if(ghost){ghost.style.left=(e.clientX-ghost.offsetWidth/2)+'px';ghost.style.top=(e.clientY-ghost.offsetHeight/2)+'px';}
+ },{capture:true,passive:false});
+ document.addEventListener('pointerup',function(e){
+   if(!source)return;
+   if(active){
+     var from=source,home=from.matches('#tab-home .home-pin'),to=targetAt(e.clientX,e.clientY,home?'home':'page');
+     if(to&&to!==from){
+       if(home){
+         var key=(document.title||'BAIJID')+'_home_order_v2',order=[];
+         try{order=JSON.parse(localStorage.getItem(key)||'[]')}catch(_){}
+         order=Array.isArray(order)?order.map(String):[];
+         var a=String(from.getAttribute('data-id')),b=String(to.getAttribute('data-id'));
+         if(!order.length)Array.prototype.forEach.call(document.querySelectorAll('#tab-home .home-pin[data-id]:not(.home-pin-plus)'),function(n){order.push(String(n.getAttribute('data-id')))});
+         order=order.filter(function(v){return v!==a;});
+         var ix=order.indexOf(b);order.splice(ix<0?order.length:ix,0,a);
+         try{localStorage.setItem(key,JSON.stringify(order));}catch(_){}
+         if(window.renderHomePins)window.renderHomePins();
+       }else{
+         var pg=from.closest('#tab-platforms')?'platform':'app',root=from.parentNode;
+         if(to.parentNode===root){
+           root.insertBefore(from,to);
+           var list=Array.prototype.slice.call(root.querySelectorAll('.plat-card:not(.plat-plus-btn):not(.baijid-page-drag-placeholder),.v3007-custom-box:not(.baijid-page-drag-placeholder)'));
+           try{localStorage.setItem('page_card_order_'+pg+'_'+root.id,JSON.stringify(list.map(identity)));localStorage.setItem('page_card_order_'+pg,JSON.stringify(list.map(identity)));}catch(_){}
+         }
+       }
+       from.setAttribute('data-just-dragged','1');setTimeout(function(){from.removeAttribute('data-just-dragged')},800);
+     }
+     e.preventDefault();
+   }
+   clear();
+ },true);
+ document.addEventListener('pointercancel',clear,true);
 })();
 </script>
